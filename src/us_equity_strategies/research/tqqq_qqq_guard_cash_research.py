@@ -26,8 +26,14 @@ try:
     from quant_strategy_plugins.benchmark_drawdown_guard import build_benchmark_drawdown_guard_signal
     from quant_strategy_plugins.market_regime_control_plugin import build_market_regime_control_signal
 except ModuleNotFoundError:  # quant_strategy_plugins retired (Batch 1 archive)
-    build_benchmark_drawdown_guard_signal = None  # type: ignore[assignment]
-    build_market_regime_control_signal = None  # type: ignore[assignment]
+    def _retired_qsp_signal(*_args: object, **_kwargs: object) -> object:
+        raise RuntimeError(
+            "quant_strategy_plugins has been retired and is unavailable; "
+            "legacy TQQQ/QQQ guard replay requires an archived plugin environment."
+        )
+
+    build_benchmark_drawdown_guard_signal = _retired_qsp_signal
+    build_market_regime_control_signal = _retired_qsp_signal
 from us_equity_strategies.strategies.tqqq_dual_drive_core import (
     DualDriveCoreInput,
     decide_tqqq_dual_drive,
