@@ -97,6 +97,151 @@ def test_ibit_smart_dca_can_run_fixed_amount_ordinary_dca() -> None:
     assert plan["target_values"]["IBIT"] == 1100.0
 
 
+def test_ibit_smart_dca_cash_sweep_uses_all_investable_cash() -> None:
+    plan = build_rebalance_plan(
+        _unavailable_history,
+        _portfolio(buying_power=5000.0, ibit_value=100.0),
+        as_of="2026-05-26",
+        investment_amount_mode="cash_sweep",
+        base_investment_usd=1000.0,
+        cash_reserve_usd=500.0,
+    )
+
+    assert plan["actionable"] is True
+    assert plan["investment_amount_mode"] == "cash_sweep"
+    assert plan["available_cash"] == 5000.0
+    assert plan["reserved_cash"] == 500.0
+    assert plan["investable_cash"] == 4500.0
+    assert plan["base_investment_budget_usd"] == 4500.0
+    assert plan["requested_investment_usd"] == 4500.0
+    assert plan["planned_investment_usd"] == 4500.0
+    assert plan["remaining_cap_headroom_usd"] is None
+    assert plan["target_values"] == {"IBIT": 4600.0}
+
+
+def test_ibit_smart_dca_cash_sweep_obeys_cap_headroom() -> None:
+    plan = build_rebalance_plan(
+        _unavailable_history,
+        _portfolio(buying_power=5000.0, ibit_value=100.0),
+        as_of="2026-05-26",
+        investment_amount_mode="cash_sweep",
+        cash_reserve_usd=500.0,
+        remaining_cap_headroom_usd=650.0,
+    )
+
+    assert plan["actionable"] is True
+    assert plan["requested_investment_usd"] == 4500.0
+    assert plan["planned_investment_usd"] == 650.0
+    assert plan["remaining_cap_headroom_usd"] == 650.0
+    assert plan["target_values"] == {"IBIT": 750.0}
+
+
+def test_ibit_smart_dca_fixed_mode_obeys_cap_headroom() -> None:
+    plan = build_rebalance_plan(
+        _unavailable_history,
+        _portfolio(buying_power=5000.0, ibit_value=100.0),
+        as_of="2026-05-26",
+        investment_amount_mode="fixed",
+        base_investment_usd=1000.0,
+        remaining_cap_headroom_usd=300.0,
+    )
+
+    assert plan["actionable"] is True
+    assert plan["planned_investment_usd"] == 300.0
+    assert plan["remaining_cap_headroom_usd"] == 300.0
+    assert plan["target_values"] == {"IBIT": 400.0}
+
+
+@pytest.mark.parametrize("headroom", [0.0, -200.0])
+def test_ibit_smart_dca_cap_headroom_exhaustion_holds_existing_ibit(headroom: float) -> None:
+    plan = build_rebalance_plan(
+        _unavailable_history,
+        _portfolio(buying_power=5000.0, ibit_value=1000.0),
+        as_of="2026-05-26",
+        investment_amount_mode="cash_sweep",
+        remaining_cap_headroom_usd=headroom,
+    )
+
+    assert plan["actionable"] is False
+    assert plan["planned_investment_usd"] == 0.0
+    assert plan["skip_reason"] == "cap_headroom_exhausted"
+    assert plan["dca_skip_reason"] == "cap_headroom_exhausted"
+    assert plan["target_values"] == {}
+    assert plan["remaining_cap_headroom_usd"] == headroom
+
+    entrypoint = get_strategy_entrypoint("ibit_smart_dca")
+    decision = entrypoint.evaluate(
+        StrategyContext(
+            as_of="2026-05-26",
+            market_data={"derived_indicators": {}},
+            portfolio=_portfolio(buying_power=5000.0, ibit_value=1000.0),
+            runtime_config={
+                "investment_amount_mode": "cash_sweep",
+                "cash_substitute_for_dca_enabled": False,
+                "ibit_zscore_exit_enabled": False,
+                "remaining_cap_headroom_usd": headroom,
+            },
+        )
+    )
+
+    assert decision.positions == ()
+    assert "no_execute" in decision.risk_flags
+    assert decision.diagnostics["skip_reason"] == "cap_headroom_exhausted"
+    assert decision.diagnostics["remaining_cap_headroom_usd"] == headroom
+
+
+def test_ibit_smart_dca_cap_headroom_below_minimum_does_not_buy_or_sell() -> None:
+    plan = build_rebalance_plan(
+        _unavailable_history,
+        _portfolio(buying_power=5000.0, ibit_value=1000.0),
+        as_of="2026-05-26",
+        investment_amount_mode="cash_sweep",
+        min_investment_usd=5.0,
+        remaining_cap_headroom_usd=4.0,
+    )
+
+    assert plan["actionable"] is False
+    assert plan["planned_investment_usd"] == 0.0
+    assert plan["skip_reason"] == "insufficient_cash"
+    assert plan["target_values"] == {}
+
+
+def test_ibit_smart_dca_rejects_invalid_cap_headroom() -> None:
+    for headroom in (float("nan"), float("inf"), True, "100"):
+        with pytest.raises(ValueError, match="remaining_cap_headroom_usd"):
+            build_rebalance_plan(
+                _unavailable_history,
+                _portfolio(buying_power=5000.0, ibit_value=1000.0),
+                as_of="2026-05-26",
+                investment_amount_mode="cash_sweep",
+                remaining_cap_headroom_usd=headroom,
+            )
+
+
+def test_ibit_smart_dca_rejects_invalid_mode_and_zero_max_in_cash_sweep() -> None:
+    for mode in (False, "", "smart", 123):
+        with pytest.raises(ValueError, match="investment_amount_mode"):
+            build_rebalance_plan(
+                _unavailable_history,
+                _portfolio(buying_power=5000.0, ibit_value=1000.0),
+                as_of="2026-05-26",
+                investment_amount_mode=mode,  # type: ignore[arg-type]
+            )
+
+    zero_max = build_rebalance_plan(
+        _unavailable_history,
+        _portfolio(buying_power=5000.0, ibit_value=3000.0),
+        as_of="2026-05-26",
+        investment_amount_mode="cash_sweep",
+        max_investment_usd=0.0,
+        min_investment_usd=0.0,
+        ibit_zscore_exit_enabled=False,
+    )
+    assert zero_max["actionable"] is False
+    assert zero_max["planned_investment_usd"] == 0.0
+    assert zero_max["target_values"] == {}
+
+
 def test_ibit_smart_dca_invests_available_cash_when_multiplier_exceeds_balance() -> None:
     plan = build_rebalance_plan(
         _unavailable_history,
@@ -852,3 +997,62 @@ def test_ibit_smart_dca_entrypoint_applies_platform_reserved_cash_floor() -> Non
     assert decision.diagnostics["planned_investment_usd"] == 500.0
     assert decision.diagnostics["skip_reason"] is None
     assert targets == {"IBIT": 600.0}
+
+
+def test_ibit_smart_dca_entrypoint_plan_a_cash_sweep_ignores_exit_and_substitution() -> None:
+    entrypoint = get_strategy_entrypoint("ibit_smart_dca")
+
+    decision = entrypoint.evaluate(
+        StrategyContext(
+            as_of="2026-05-26",
+            market_data={"derived_indicators": {}},
+            portfolio=_portfolio(
+                total_equity=10000.0,
+                buying_power=5000.0,
+                ibit_value=3000.0,
+                boxx_value=900.0,
+                metadata={
+                    "account_hash": "demo",
+                    "strategy_plugins": [
+                        {
+                            "plugin": "ibit_zscore_exit",
+                            "schema_version": "ibit_zscore_exit.v1",
+                            "mode": "live",
+                            "position_control": {
+                                "final_route": "risk_off",
+                                "target_allocations": {"IBIT": 0.25, "BOXX": 0.75},
+                            },
+                        }
+                    ],
+                },
+            ),
+            runtime_config={
+                "investment_amount_mode": "cash_sweep",
+                "smart_multiplier_enabled": False,
+                "cash_substitute_for_dca_enabled": False,
+                "ibit_zscore_exit_enabled": False,
+                "remaining_cap_headroom_usd": 650.0,
+            },
+        )
+    )
+
+    targets = {position.symbol: position.target_value for position in decision.positions}
+    assert decision.risk_flags == ("risk_gate:passed",)
+    assert targets == {"IBIT": 3650.0}
+    assert "BOXX" not in targets
+    assert decision.diagnostics["investment_amount_mode"] == "cash_sweep"
+    assert decision.diagnostics["remaining_cap_headroom_usd"] == 650.0
+    assert decision.diagnostics["planned_investment_usd"] == 650.0
+    assert decision.diagnostics["cash_substitute_used_usd"] == 0.0
+    assert decision.diagnostics["ibit_zscore_exit"]["applied"] is False
+    assert decision.diagnostics["execution_annotations"]["remaining_cap_headroom_usd"] == 650.0
+
+
+def test_ibit_smart_dca_manifest_preserves_plan_a_compatible_defaults() -> None:
+    config = ibit_smart_dca_manifest.default_config
+
+    assert config["investment_amount_mode"] == "fixed"
+    assert config["smart_multiplier_enabled"] is False
+    assert config["cash_substitute_for_dca_enabled"] is True
+    assert config["ibit_zscore_exit_enabled"] is True
+    assert config["remaining_cap_headroom_usd"] is None

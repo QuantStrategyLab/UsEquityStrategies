@@ -16,7 +16,6 @@ from us_equity_strategies.strategies.nasdaq_sp500_smart_dca import (
     _is_in_execution_window,
     _localized_execution_window,
     _normalize_allocations,
-    _normalize_investment_amount_mode,
     _normalize_symbol,
     _portfolio_cash,
     _portfolio_market_values,
@@ -65,6 +64,7 @@ def _localized_skip_reason(skip_reason: str, translator) -> str:
         "outside_execution_window": ("outside execution window", "不在执行窗口"),
         "valuation_too_expensive": ("valuation too expensive", "估值过贵"),
         "insufficient_cash": ("insufficient cash", "可投资现金不足"),
+        "cap_headroom_exhausted": ("cap headroom exhausted", "平台额度已用尽"),
     }
     fallback_en, fallback_zh = labels.get(skip_reason, (skip_reason, skip_reason))
     return _translate_with_fallback(
@@ -617,6 +617,35 @@ def _determine_cycle_multiplier(
     return float(ahr999_expensive_multiplier), "ahr999_expensive"
 
 
+def _normalize_ibit_investment_amount_mode(value: object) -> str:
+    if value is None:
+        return "fixed"
+    if not isinstance(value, str):
+        raise ValueError("investment_amount_mode must be 'fixed' or 'cash_sweep'")
+    mode = value.strip().lower()
+    if mode in {"fixed", "fixed_amount", "base_investment"}:
+        return "fixed"
+    if mode == "cash_sweep":
+        return "cash_sweep"
+    raise ValueError("investment_amount_mode must be 'fixed' or 'cash_sweep'")
+
+
+def _validated_cap_headroom(value: object) -> float | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("remaining_cap_headroom_usd must be a finite number or None")
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "remaining_cap_headroom_usd must be a finite number or None"
+        ) from exc
+    if not math.isfinite(numeric):
+        raise ValueError("remaining_cap_headroom_usd must be a finite number or None")
+    return numeric
+
+
 def build_rebalance_plan(
     market_history,
     portfolio,
@@ -632,6 +661,7 @@ def build_rebalance_plan(
     cash_substitute_symbol: str = DEFAULT_IBIT_ZSCORE_EXIT_PARKING_SYMBOL,
     min_investment_usd: float = 5.0,
     investment_amount_mode: str = "fixed",
+    remaining_cap_headroom_usd: float | None = None,
     available_cash_investment_ratio: float = 1.0,
     smart_multiplier_enabled: bool = False,
     cadence: str = "monthly",
@@ -676,6 +706,11 @@ def build_rebalance_plan(
     broker_client=None,
     translator=None,
 ) -> dict[str, object]:
+    normalized_investment_amount_mode = _normalize_ibit_investment_amount_mode(
+        investment_amount_mode
+    )
+    cap_headroom = _validated_cap_headroom(remaining_cap_headroom_usd)
+    cap_investment = max(0.0, cap_headroom) if cap_headroom is not None else None
     allocations = _normalize_allocations(trade_allocations or DEFAULT_TRADE_ALLOCATIONS)
     strategy_symbols = tuple(dict.fromkeys((*(_normalize_symbol(s) for s in managed_symbols), *allocations)))
     ibit_zscore_exit = _resolve_ibit_zscore_exit_context(
@@ -816,11 +851,13 @@ def build_rebalance_plan(
             "cycle_indicator_source": str(cycle_metrics.get("cycle_indicator_source", "none")),
         }
     )
-    normalized_investment_amount_mode = _normalize_investment_amount_mode(investment_amount_mode)
-    base_budget = _resolve_base_investment_budget(
-        investment_amount_mode=normalized_investment_amount_mode,
-        base_investment_usd=float(base_investment_usd),
-    )
+    if normalized_investment_amount_mode == "cash_sweep":
+        base_budget = float(investable_cash)
+    else:
+        base_budget = _resolve_base_investment_budget(
+            investment_amount_mode=normalized_investment_amount_mode,
+            base_investment_usd=float(base_investment_usd),
+        )
     multiplier = float(regime_multiplier if smart_enabled else 1.0)
     requested_investment = max(0.0, float(base_budget) * max(0.0, multiplier))
     if max_investment_usd is not None:
@@ -831,16 +868,24 @@ def build_rebalance_plan(
     cash_substitute_funding_shortfall = max(0.0, requested_investment - cash_substitute_funding_capacity)
     cash_capped = cash_substitute_funding_capacity < requested_investment
     planned_investment = min(requested_investment, cash_substitute_funding_capacity)
+    if cap_investment is not None:
+        planned_investment = min(planned_investment, cap_investment)
 
     skip_reason = None
     actionable = True
-    if not is_window:
+    if cap_investment is not None and cap_investment <= 0.0:
+        skip_reason = "cap_headroom_exhausted"
+        actionable = False
+    elif not is_window:
         skip_reason = "outside_execution_window"
         actionable = False
-    elif multiplier <= 0.0 or requested_investment <= 0.0:
+    elif multiplier <= 0.0 or (
+        requested_investment <= 0.0
+        and (normalized_investment_amount_mode != "cash_sweep" or max_investment_usd is not None)
+    ):
         skip_reason = "valuation_too_expensive"
         actionable = False
-    elif planned_investment < float(min_investment_usd):
+    elif planned_investment <= 0.0 or planned_investment < float(min_investment_usd):
         skip_reason = "insufficient_cash"
         actionable = False
 
@@ -848,7 +893,10 @@ def build_rebalance_plan(
     dca_skip_reason = skip_reason
     cash_substitute_funding_used = 0.0
     if dca_actionable and resolved_cash_substitute_symbol:
-        cash_substitute_funding_used = min(cash_shortfall, cash_substitute_value)
+        cash_substitute_funding_used = min(
+            max(0.0, planned_investment - investable_cash),
+            cash_substitute_value,
+        )
     zscore_overlay_applied = bool(ibit_zscore_exit["applied"])
     if zscore_overlay_applied and not is_window and not _coerce_bool(
         ibit_zscore_exit_allow_outside_execution_window,
@@ -1022,6 +1070,7 @@ def build_rebalance_plan(
         "regime_multiplier": float(regime_multiplier),
         "smart_multiplier_enabled": bool(smart_enabled),
         "investment_amount_mode": normalized_investment_amount_mode,
+        "remaining_cap_headroom_usd": cap_headroom,
         "base_investment_usd": float(base_investment_usd),
         "base_investment_budget_usd": float(base_budget),
         "requested_investment_usd": float(requested_investment),
