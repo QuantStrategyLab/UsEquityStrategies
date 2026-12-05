@@ -7,6 +7,10 @@ from pathlib import Path
 
 import pandas as pd
 
+import pytest
+
+pytest.importorskip("quant_strategy_plugins")
+
 from us_equity_strategies.research.tqqq_qqq_guard_cash_research import _simulate
 
 

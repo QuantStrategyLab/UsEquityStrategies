@@ -22,8 +22,12 @@ from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceS
 from us_equity_strategies.research.tqqq_guard_cash_trial_ledger import build_guard_cash_trial_ledger
 from us_equity_strategies.research import tqqq_trial_journal
 
-from quant_strategy_plugins.benchmark_drawdown_guard import build_benchmark_drawdown_guard_signal
-from quant_strategy_plugins.market_regime_control_plugin import build_market_regime_control_signal
+try:
+    from quant_strategy_plugins.benchmark_drawdown_guard import build_benchmark_drawdown_guard_signal
+    from quant_strategy_plugins.market_regime_control_plugin import build_market_regime_control_signal
+except ModuleNotFoundError:  # quant_strategy_plugins retired (Batch 1 archive)
+    build_benchmark_drawdown_guard_signal = None  # type: ignore[assignment]
+    build_market_regime_control_signal = None  # type: ignore[assignment]
 from us_equity_strategies.strategies.tqqq_dual_drive_core import (
     DualDriveCoreInput,
     decide_tqqq_dual_drive,

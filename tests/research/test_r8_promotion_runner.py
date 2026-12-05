@@ -10,6 +10,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+pytest.importorskip("quant_strategy_plugins")
 from quant_platform_kit.strategy_lifecycle.backtest_orchestrator import _validate_promotion_result
 from quant_platform_kit.strategy_lifecycle.contracts import PromotionCostModel, PurgedWalkForwardFold
 from quant_platform_kit.strategy_lifecycle.performance_metrics import compute_window_metrics

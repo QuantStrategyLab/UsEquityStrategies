@@ -7,6 +7,7 @@ import sys
 
 import pandas as pd
 import pytest
+pytest.importorskip("quant_strategy_plugins")
 
 from quant_platform_kit.strategy_lifecycle.contracts import ResearchTrialStatus
 from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore

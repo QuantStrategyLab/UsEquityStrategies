@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+pytest.importorskip("quant_strategy_plugins")
 import pandas as pd
 
 from us_equity_strategies.research import tqqq_qqq_guard_cash_research as candidate

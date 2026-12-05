@@ -9,6 +9,7 @@ import socket
 
 import pandas as pd
 import pytest
+pytest.importorskip("quant_strategy_plugins")
 
 from quant_platform_kit.strategy_lifecycle.contracts import (
     ResearchTrialRecord, ResearchTrialStatus,
