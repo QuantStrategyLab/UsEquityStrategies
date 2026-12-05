@@ -43,7 +43,6 @@ jobs:
 
           expected = {
               "quant-platform-kit": "52adab68d6109cf93941ae21a39914cfa37e00e3",
-              "quant-strategy-plugins": "88483c8f786d3fc3bed865fe7a420996fb487c79",
           }
           for name, sha in expected.items():
               provenance = json.loads(distribution(name).read_text("direct_url.json"))

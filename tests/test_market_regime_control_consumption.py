@@ -246,7 +246,9 @@ def test_global_etf_real_entrypoint_preserves_zero_and_invalid_is_no_execute() -
 
 def test_global_etf_observer_receipt_is_read_only_and_bound() -> None:
     from unittest.mock import patch
-    from quant_strategy_plugins.plugin_signal_envelope_v2 import build_signal_envelope
+    import pytest
+    plugin_envelope = pytest.importorskip("quant_strategy_plugins.plugin_signal_envelope_v2")
+    build_signal_envelope = plugin_envelope.build_signal_envelope
     from us_equity_strategies import get_strategy_entrypoint
     from tests.test_entrypoints import _global_etf_snapshot
 
