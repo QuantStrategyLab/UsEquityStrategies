@@ -16,6 +16,7 @@ from us_equity_strategies.strategies.nasdaq_sp500_smart_dca import (
     _is_in_execution_window,
     _localized_execution_window,
     _normalize_allocations,
+    _normalize_investment_amount_mode,
     _normalize_symbol,
     _portfolio_cash,
     _portfolio_market_values,
@@ -623,11 +624,11 @@ def _normalize_ibit_investment_amount_mode(value: object) -> str:
     if not isinstance(value, str):
         raise ValueError("investment_amount_mode must be 'fixed' or 'cash_sweep'")
     mode = value.strip().lower()
-    if mode in {"fixed", "fixed_amount", "base_investment"}:
-        return "fixed"
+    if not mode:
+        raise ValueError("investment_amount_mode must be 'fixed' or 'cash_sweep'")
     if mode == "cash_sweep":
         return "cash_sweep"
-    raise ValueError("investment_amount_mode must be 'fixed' or 'cash_sweep'")
+    return _normalize_investment_amount_mode(mode)
 
 
 def _validated_cap_headroom(value: object) -> float | None:

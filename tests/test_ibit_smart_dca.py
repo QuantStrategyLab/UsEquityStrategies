@@ -241,6 +241,31 @@ def test_ibit_smart_dca_rejects_invalid_mode_and_zero_max_in_cash_sweep() -> Non
     assert zero_max["planned_investment_usd"] == 0.0
     assert zero_max["target_values"] == {}
 
+    manifest_default_hold = build_rebalance_plan(
+        _unavailable_history,
+        _portfolio(buying_power=5000.0, ibit_value=3000.0),
+        as_of="2026-05-26",
+        investment_amount_mode="cash_sweep",
+        remaining_cap_headroom_usd=0.0,
+        ibit_zscore_exit_enabled=True,
+    )
+    assert manifest_default_hold["actionable"] is False
+    assert manifest_default_hold["skip_reason"] == "cap_headroom_exhausted"
+    assert manifest_default_hold["target_values"] == {}
+
+    fixed_capped_boxx = build_rebalance_plan(
+        _unavailable_history,
+        _portfolio(buying_power=200.0, ibit_value=1000.0, boxx_value=800.0),
+        as_of="2026-05-26",
+        base_investment_usd=1000.0,
+        cash_substitute_for_dca_enabled=True,
+        remaining_cap_headroom_usd=500.0,
+    )
+    assert fixed_capped_boxx["actionable"] is True
+    assert fixed_capped_boxx["planned_investment_usd"] == 500.0
+    assert fixed_capped_boxx["cash_substitute_used_usd"] == 300.0
+    assert fixed_capped_boxx["target_values"] == {"IBIT": 1500.0, "BOXX": 500.0}
+
 
 def test_ibit_smart_dca_invests_available_cash_when_multiplier_exceeds_balance() -> None:
     plan = build_rebalance_plan(
