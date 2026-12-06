@@ -5,6 +5,7 @@ from pathlib import Path
 
 import hashlib
 import importlib
+import importlib.util
 import json
 import math
 import socket
@@ -393,6 +394,10 @@ def test_ambient_cloud_and_false_qualification_cannot_change_backend(source, tmp
     assert _run(source, store)["status"] == "succeeded"
 
 
+@pytest.mark.skipif(
+    importlib.util.find_spec("quant_strategy_plugins") is None,
+    reason="quant_strategy_plugins is retired",
+)
 def test_guard_provenance_uses_actual_caller_and_shared_helper(tmp_path, monkeypatch):
     # Reuse the existing guard acceptance fixture, not its strategy-specific ledger.
     import test_tqqq_guard_cash_trial_journal as guard_tests

@@ -10,7 +10,13 @@ import pytest
 
 from quant_platform_kit.strategy_lifecycle.contracts import ResearchTrialStatus
 from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-from us_equity_strategies.research import tqqq_qqq_guard_cash_research as candidate
+import importlib.util
+
+if importlib.util.find_spec("quant_strategy_plugins") is None:
+    pytest.skip("quant_strategy_plugins is retired", allow_module_level=True)
+
+from us_equity_strategies.research import tqqq_qqq_guard_cash_research as candidate  # noqa: E402
+
 
 
 @pytest.fixture(autouse=True)
