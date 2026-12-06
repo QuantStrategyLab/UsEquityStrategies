@@ -5,14 +5,14 @@ from __future__ import annotations
 import pytest
 import pandas as pd
 
-from us_equity_strategies.research import tqqq_qqq_guard_cash_research as candidate
-from us_equity_strategies.research.tqqq_qqq_guard_cash_research import _decision, _simulate
 import importlib.util
 
-pytestmark = pytest.mark.skipif(
-    importlib.util.find_spec("quant_strategy_plugins") is None,
-    reason="quant_strategy_plugins is retired",
-)
+if importlib.util.find_spec("quant_strategy_plugins") is None:
+    pytest.skip("quant_strategy_plugins is retired", allow_module_level=True)
+
+from us_equity_strategies.research import tqqq_qqq_guard_cash_research as candidate
+from us_equity_strategies.research.tqqq_qqq_guard_cash_research import _decision, _simulate
+
 
 
 def _raw_bars() -> tuple[list[dict], list[dict]]:
