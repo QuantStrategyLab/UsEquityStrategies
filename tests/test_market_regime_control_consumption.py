@@ -244,11 +244,83 @@ def test_global_etf_real_entrypoint_preserves_zero_and_invalid_is_no_execute() -
             assert decision.positions == ()
 
 
-def test_global_etf_observer_receipt_is_read_only_and_bound() -> None:
+def test_global_etf_observer_fails_closed_when_plugin_retired() -> None:
+    import sys
     from unittest.mock import patch
-    from quant_strategy_plugins.plugin_signal_envelope_v2 import build_signal_envelope
     from us_equity_strategies import get_strategy_entrypoint
     from tests.test_entrypoints import _global_etf_snapshot
+
+    producer = {'repo': 'QuantStrategyLab/QuantStrategyPlugins', 'revision': 'a' * 40,
+                'entrypoint': 'quant_strategy_plugins.qqq_price_regime_observer_v2:build_qqq_price_regime_signal_v2',
+                'code_sha256': 'b' * 64, 'config_sha256': 'c' * 64}
+    inputs = {'p1_manifest_sha256': 'd' * 64, 'input_root_sha256': 'e' * 64, 'date_cutoff': '2026-03-31'}
+    binding = {'producer': producer, 'input': inputs, 'payload_sha256': 'f' * 64}
+    base_cfg = {'translator': lambda key, **kwargs: key, 'income_layer_enabled': False}
+
+    def run_eval(cfg_extra):
+        ctx = StrategyContext(
+            as_of='2026-03-31',
+            market_data={'feature_snapshot': _global_etf_snapshot()},
+            state={'current_holdings': ()},
+            artifacts={'qqq_price_regime_observer': {'payload': {'as_of': '2026-03-31'}}},
+            runtime_config={**base_cfg, **cfg_extra},
+        )
+        with patch.dict(sys.modules, {'quant_strategy_plugins': None, 'quant_strategy_plugins.plugin_signal_envelope_v2': None}), patch(
+                'us_equity_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
+                return_value=({'SMH': 0.8, 'BIL': 0.2}, '', False, '')), patch(
+                'us_equity_strategies.entrypoints.apply_risk_gate', side_effect=lambda decision, **kwargs: decision):
+            return get_strategy_entrypoint('global_etf_rotation').evaluate(ctx)
+
+    baseline = run_eval({})
+    retired = run_eval({'qqq_observer_expected_binding': binding})
+    invalid_binding = run_eval({'qqq_observer_expected_binding': 'not-a-mapping'})
+    bad_digest = run_eval({'qqq_observer_expected_binding': {**binding, 'payload_sha256': 'bad'}})
+
+    assert retired.diagnostics['qqq_observer_status'] == 'unavailable_or_invalid'
+    assert invalid_binding.diagnostics['qqq_observer_status'] == 'invalid_binding'
+    assert bad_digest.diagnostics['qqq_observer_status'] == 'unavailable_or_invalid'
+    assert retired.positions == baseline.positions
+
+
+def test_global_etf_observer_receipt_is_read_only_and_bound() -> None:
+    import hashlib
+    import json
+    import sys
+    import types
+    from unittest.mock import patch
+    from us_equity_strategies import get_strategy_entrypoint
+    from tests.test_entrypoints import _global_etf_snapshot
+
+    def payload_sha256(payload):
+        return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+
+    def build_signal_envelope(*, plugin_id, producer, input_provenance, payload):
+        return {
+            'plugin_id': plugin_id,
+            'producer': producer,
+            'input': input_provenance,
+            'payload': payload,
+            'payload_sha256': payload_sha256(payload),
+        }
+
+    def validate_signal_for_consumer(
+        artifact, *, expected_plugin_id, expected_producer, expected_input, expected_payload_sha256, decision_date
+    ):
+        if not isinstance(artifact, dict):
+            raise ValueError('invalid artifact')
+        if artifact.get('plugin_id') != expected_plugin_id:
+            raise ValueError('plugin_id mismatch')
+        if artifact.get('producer') != expected_producer or artifact.get('input') != expected_input:
+            raise ValueError('binding mismatch')
+        actual_digest = payload_sha256(artifact.get('payload'))
+        if artifact.get('payload_sha256') != actual_digest or actual_digest != expected_payload_sha256:
+            raise ValueError('digest mismatch')
+        return artifact
+
+    stub_pkg = types.ModuleType('quant_strategy_plugins')
+    stub_mod = types.ModuleType('quant_strategy_plugins.plugin_signal_envelope_v2')
+    stub_mod.validate_signal_for_consumer = validate_signal_for_consumer
+    stub_pkg.plugin_signal_envelope_v2 = stub_mod
 
     producer = {'repo': 'QuantStrategyLab/QuantStrategyPlugins', 'revision': 'a' * 40,
                 'entrypoint': 'quant_strategy_plugins.qqq_price_regime_observer_v2:build_qqq_price_regime_signal_v2',
@@ -265,14 +337,14 @@ def test_global_etf_observer_receipt_is_read_only_and_bound() -> None:
             state={'current_holdings': ()}, artifacts={'qqq_price_regime_observer': artifact},
             runtime_config={'translator': lambda key, **kwargs: key, 'income_layer_enabled': False,
                 'qqq_observer_expected_binding': binding})
-        with patch('us_equity_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
-                   return_value=({'SMH': 0.8, 'BIL': 0.2}, '', False, '')), patch(
+        with patch.dict(sys.modules, {'quant_strategy_plugins': stub_pkg, 'quant_strategy_plugins.plugin_signal_envelope_v2': stub_mod}), patch(
+                'us_equity_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
+                return_value=({'SMH': 0.8, 'BIL': 0.2}, '', False, '')), patch(
                 'us_equity_strategies.entrypoints.apply_risk_gate', side_effect=lambda decision, **kwargs: decision):
             return get_strategy_entrypoint('global_etf_rotation').evaluate(ctx)
     accepted = evaluate(signal)
     missing_digest = evaluate(signal, omit_digest=True)
     corrupted = evaluate({**signal, 'payload': {'changed': True}})
-    from quant_strategy_plugins.plugin_signal_envelope_v2 import payload_sha256
     rewritten = {'changed': True}
     rehashed = evaluate({**signal, 'payload': rewritten, 'payload_sha256': payload_sha256(rewritten)})
     assert accepted.diagnostics['qqq_observer_status'] == 'consumed_read_only'
@@ -284,7 +356,6 @@ def test_global_etf_observer_receipt_is_read_only_and_bound() -> None:
     assert rehashed.diagnostics['qqq_observer_status'] == 'unavailable_or_invalid'
     assert accepted.positions == rehashed.positions
     assert accepted.positions == corrupted.positions
-
 
 def test_v1_requires_independent_matching_unexpired_binding() -> None:
     payload = _market_regime_payload('risk_reduced', 0.25)

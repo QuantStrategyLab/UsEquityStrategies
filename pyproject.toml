@@ -15,9 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-research = [
-  "quant-strategy-plugins @ git+https://github.com/QuantStrategyLab/QuantStrategyPlugins.git@88483c8f786d3fc3bed865fe7a420996fb487c79",
-]
+research = []
 
 [project.scripts]
 ux1-preview = "us_equity_strategies.ux1_preview:main"
