@@ -7,11 +7,16 @@ import sys
 
 import pandas as pd
 import pytest
-pytest.importorskip("quant_strategy_plugins")
 
 from quant_platform_kit.strategy_lifecycle.contracts import ResearchTrialStatus
 from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
 from us_equity_strategies.research import tqqq_qqq_guard_cash_research as candidate
+import importlib.util
+
+pytestmark = pytest.mark.skipif(
+    importlib.util.find_spec("quant_strategy_plugins") is None,
+    reason="quant_strategy_plugins is retired",
+)
 
 
 @pytest.fixture(autouse=True)

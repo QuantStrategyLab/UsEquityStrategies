@@ -9,13 +9,18 @@ import socket
 
 import pandas as pd
 import pytest
-pytest.importorskip("quant_strategy_plugins")
 
 from quant_platform_kit.strategy_lifecycle.contracts import (
     ResearchTrialRecord, ResearchTrialStatus,
 )
 from us_equity_strategies.research import tqqq_qqq_guard_cash_research as simulator
 from us_equity_strategies.research.tqqq_guard_cash_trial_ledger import build_guard_cash_trial_ledger
+import importlib.util
+
+pytestmark = pytest.mark.skipif(
+    importlib.util.find_spec("quant_strategy_plugins") is None,
+    reason="quant_strategy_plugins is retired",
+)
 
 
 @pytest.fixture(autouse=True)

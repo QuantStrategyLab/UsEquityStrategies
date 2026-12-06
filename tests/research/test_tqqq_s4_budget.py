@@ -9,9 +9,13 @@ import pandas as pd
 
 import pytest
 
-pytest.importorskip("quant_strategy_plugins")
 
 from us_equity_strategies.research.tqqq_qqq_guard_cash_research import _simulate
+
+pytestmark = pytest.mark.skipif(
+    importlib.util.find_spec("quant_strategy_plugins") is None,
+    reason="quant_strategy_plugins is retired",
+)
 
 
 def _allocator():
