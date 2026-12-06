@@ -14,7 +14,7 @@ import importlib.util
 if importlib.util.find_spec("quant_strategy_plugins") is None:
     pytest.skip("quant_strategy_plugins is retired", allow_module_level=True)
 
-from us_equity_strategies.research.tqqq_qqq_guard_cash_research import _simulate
+from us_equity_strategies.research.tqqq_qqq_guard_cash_research import _simulate  # noqa: E402
 
 
 
