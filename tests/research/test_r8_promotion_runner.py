@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import copy
-import importlib.util
 import math
 import sys
 from datetime import date
@@ -23,11 +22,6 @@ import r7_joint_account_compare as r7  # noqa: E402
 import r8_joint_allocation_compare as r8  # noqa: E402
 import r8_promotion_runner as promotion  # noqa: E402
 from r8_promotion_runner import R8PromotionBacktestRunner  # noqa: E402
-
-pytestmark = pytest.mark.skipif(
-    importlib.util.find_spec("quant_strategy_plugins") is None,
-    reason="quant_strategy_plugins is retired",
-)
 
 
 def _fixtures(*, flat: bool = False, future_event: bool = True):
