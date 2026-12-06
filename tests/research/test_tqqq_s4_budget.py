@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 
 import pandas as pd
 
-from us_equity_strategies.research.tqqq_qqq_guard_cash_research import _simulate
+import pytest
+
+
+import importlib.util
+
+if importlib.util.find_spec("quant_strategy_plugins") is None:
+    pytest.skip("quant_strategy_plugins is retired", allow_module_level=True)
+
+from us_equity_strategies.research.tqqq_qqq_guard_cash_research import _simulate  # noqa: E402
+
 
 
 def _allocator():
