@@ -1080,4 +1080,80 @@ def test_ibit_smart_dca_manifest_preserves_plan_a_compatible_defaults() -> None:
     assert config["smart_multiplier_enabled"] is False
     assert config["cash_substitute_for_dca_enabled"] is True
     assert config["ibit_zscore_exit_enabled"] is True
-    assert config["remaining_cap_headroom_usd"] is None
+    assert config.get("remaining_cap_headroom_usd") is None
+
+
+def test_cash_sweep_with_positive_max_and_zero_cash_reports_insufficient_cash() -> None:
+    plan = build_rebalance_plan(
+        _unavailable_history,
+        _portfolio(total_equity=1000.0, buying_power=0.0, ibit_value=1000.0),
+        as_of="2026-05-26",
+        investment_amount_mode="cash_sweep",
+        max_investment_usd=500.0,
+        smart_multiplier_enabled=False,
+        cash_substitute_for_dca_enabled=False,
+        ibit_zscore_exit_enabled=False,
+    )
+
+    assert plan["actionable"] is False
+    assert plan["skip_reason"] == "insufficient_cash"
+    assert plan["planned_investment_usd"] == 0.0
+
+    zero_max_plan = build_rebalance_plan(
+        _unavailable_history,
+        _portfolio(total_equity=2000.0, buying_power=1000.0, ibit_value=1000.0),
+        as_of="2026-05-26",
+        investment_amount_mode="cash_sweep",
+        max_investment_usd=0.0,
+        smart_multiplier_enabled=False,
+        cash_substitute_for_dca_enabled=False,
+        ibit_zscore_exit_enabled=False,
+    )
+
+    assert zero_max_plan["actionable"] is False
+    assert zero_max_plan["skip_reason"] == "valuation_too_expensive"
+    assert zero_max_plan["planned_investment_usd"] == 0.0
+
+
+def test_ibit_smart_dca_entrypoint_cap_exhausted_with_active_zscore_exit_applies_risk_off_without_new_cash() -> None:
+    entrypoint = get_strategy_entrypoint("ibit_smart_dca")
+
+    decision = entrypoint.evaluate(
+        StrategyContext(
+            as_of="2026-05-26",
+            market_data={"derived_indicators": {}},
+            portfolio=_portfolio(
+                total_equity=2000.0,
+                buying_power=1000.0,
+                ibit_value=1000.0,
+                metadata={
+                    "account_hash": "demo",
+                    "strategy_plugins": [
+                        {
+                            "plugin": "ibit_zscore_exit",
+                            "schema_version": "ibit_zscore_exit.v1",
+                            "mode": "live",
+                            "position_control": {
+                                "final_route": "risk_off",
+                                "target_allocations": {"IBIT": 0.25, "BOXX": 0.75},
+                            },
+                        }
+                    ],
+                },
+            ),
+            runtime_config={
+                "investment_amount_mode": "cash_sweep",
+                "smart_multiplier_enabled": False,
+                "cash_substitute_for_dca_enabled": False,
+                "ibit_zscore_exit_enabled": True,
+                "remaining_cap_headroom_usd": 0.0,
+            },
+        )
+    )
+
+    targets = {position.symbol: position.target_value for position in decision.positions}
+    assert decision.risk_flags == ("risk_gate:passed",)
+    assert targets == {"BOXX": 750.0, "IBIT": 250.0}
+    assert decision.diagnostics["planned_investment_usd"] == 0.0
+    assert decision.diagnostics["remaining_cap_headroom_usd"] == 0.0
+    assert decision.diagnostics["ibit_zscore_exit"]["applied"] is True

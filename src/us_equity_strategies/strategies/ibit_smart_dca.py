@@ -880,9 +880,10 @@ def build_rebalance_plan(
     elif not is_window:
         skip_reason = "outside_execution_window"
         actionable = False
-    elif multiplier <= 0.0 or (
-        requested_investment <= 0.0
-        and (normalized_investment_amount_mode != "cash_sweep" or max_investment_usd is not None)
+    elif (
+        multiplier <= 0.0
+        or (max_investment_usd is not None and float(max_investment_usd) <= 0.0)
+        or (normalized_investment_amount_mode != "cash_sweep" and requested_investment <= 0.0)
     ):
         skip_reason = "valuation_too_expensive"
         actionable = False

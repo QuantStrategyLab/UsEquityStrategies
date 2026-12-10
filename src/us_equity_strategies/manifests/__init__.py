@@ -360,7 +360,6 @@ ibit_smart_dca_manifest = _manifest(
         "cash_substitute_symbol": "BOXX",
         "min_investment_usd": 5.0,
         "investment_amount_mode": "fixed",
-        "remaining_cap_headroom_usd": None,
         "smart_multiplier_enabled": False,
         "cadence": "monthly",
         "monthly_day": 25,
