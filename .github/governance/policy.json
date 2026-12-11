@@ -28,7 +28,7 @@
   "owner_approval_paths": [
     ".github/workflows/",
     ".github/governance/",
-    "config/",
-    "src/"
+    ".github/scripts/",
+    "src/us_equity_strategies/runtime_adapters.py"
   ]
 }
