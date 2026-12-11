@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      HAS_QSL_DRIFT_APP_CREDENTIALS: ${{ (secrets.QSL_DRIFT_APP_ID != '' && secrets.QSL_DRIFT_APP_PRIVATE_KEY != '') || (secrets.QSL_GITHUB_APP_ID != '' && secrets.QSL_GITHUB_APP_PRIVATE_KEY != '') }}
+      HAS_QSL_DRIFT_APP_CREDENTIALS: ${{ (secrets.QSL_DRIFT_APP_ID != '' && secrets.QSL_DRIFT_APP_PRIVATE_KEY != '') }}
     outputs:
       snapshot_repository_ref: ${{ steps.snapshot-input.outputs.snapshot_repository_ref }}
       lifecycle_profiles: ${{ steps.build-lifecycle.outputs.lifecycle_profiles }}
@@ -60,8 +60,8 @@ jobs:
         continue-on-error: ${{ !(github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback) }}
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
         with:
-          app-id: ${{ secrets.QSL_DRIFT_APP_ID || secrets.QSL_GITHUB_APP_ID }}
-          private-key: ${{ secrets.QSL_DRIFT_APP_PRIVATE_KEY || secrets.QSL_GITHUB_APP_PRIVATE_KEY }}
+          app-id: ${{ secrets.QSL_DRIFT_APP_ID }}
+          private-key: ${{ secrets.QSL_DRIFT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: UsEquitySnapshotPipelines
           permission-contents: read
@@ -72,7 +72,7 @@ jobs:
         env:
           DISABLE_LEGACY_PAT_FALLBACK: ${{ github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback }}
           APP_TOKEN: ${{ steps.app_token.outputs.token }}
-          GH_TOKEN: ${{ (github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback) && steps.app_token.outputs.token || (!(github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback) && (steps.app_token.outputs.token || secrets.SNAPSHOT_REPOSITORY_TOKEN || secrets.QSL_REPO_SYNC_TOKEN || github.token)) || '' }}
+          GH_TOKEN: ${{ (github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback) && steps.app_token.outputs.token || (!(github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback) && (steps.app_token.outputs.token || github.token)) || '' }}
           MARKET_HISTORY_PATH: ${{ runner.temp }}/snapshot-input/downloaded_price_history.csv
         run: |
           set -euo pipefail
@@ -81,7 +81,7 @@ jobs:
             exit 1
           fi
           if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::SNAPSHOT_REPOSITORY_TOKEN is required for market-history artifact access"
+            echo "::error::A GitHub token is required for market-history artifact access"
             exit 1
           fi
           gh api --paginate --slurp \
@@ -296,6 +296,6 @@ jobs:
       gcp_workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
       gcp_service_account: ${{ secrets.GCP_WORKLOAD_IDENTITY_SERVICE_ACCOUNT }}
       gcp_project_id: ${{ secrets.GCP_PROJECT_ID }}
-      qsl_drift_app_id: ${{ secrets.QSL_DRIFT_APP_ID || secrets.QSL_GITHUB_APP_ID }}
-      qsl_drift_app_private_key: ${{ secrets.QSL_DRIFT_APP_PRIVATE_KEY || secrets.QSL_GITHUB_APP_PRIVATE_KEY }}
-      snapshot_repository_token: ${{ !(github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback) && (secrets.SNAPSHOT_REPOSITORY_TOKEN || secrets.QSL_REPO_SYNC_TOKEN || github.token) || '' }}
+      qsl_drift_app_id: ${{ secrets.QSL_DRIFT_APP_ID }}
+      qsl_drift_app_private_key: ${{ secrets.QSL_DRIFT_APP_PRIVATE_KEY }}
+      snapshot_repository_token: ${{ !(github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback) && github.token || '' }}
