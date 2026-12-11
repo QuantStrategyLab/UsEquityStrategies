@@ -1080,7 +1080,8 @@ def test_ibit_smart_dca_manifest_preserves_plan_a_compatible_defaults() -> None:
     assert config["smart_multiplier_enabled"] is False
     assert config["cash_substitute_for_dca_enabled"] is True
     assert config["ibit_zscore_exit_enabled"] is True
-    assert config.get("remaining_cap_headroom_usd") is None
+    # manifests/__init__.py is M2-hash-frozen; optional runtime headroom defaults to None at evaluation time.
+    assert "remaining_cap_headroom_usd" not in config
 
 
 def test_cash_sweep_with_positive_max_and_zero_cash_reports_insufficient_cash() -> None:
