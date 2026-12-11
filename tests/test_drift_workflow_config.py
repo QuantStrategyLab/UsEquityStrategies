@@ -59,21 +59,21 @@ def test_drift_workflow_wires_real_snapshot_history_and_preflight_bundle() -> No
     assert "not paper/live account" in workflow
     assert "tqqq_growth_income" not in workflow.split("LIFECYCLE_PREFLIGHT_BUNDLE_ROOT", 1)[1].split("Upload lifecycle", 1)[0]
     assert "codex_audit_service_url:" not in workflow
-    assert "secrets.SNAPSHOT_REPOSITORY_TOKEN || secrets.QSL_REPO_SYNC_TOKEN || github.token" in workflow
+    assert "SNAPSHOT_REPOSITORY_TOKEN" not in workflow and "QSL_REPO_SYNC_TOKEN" not in workflow
     assert "disable_legacy_pat_fallback:" in workflow
-    assert "secrets.QSL_DRIFT_APP_ID || secrets.QSL_GITHUB_APP_ID" in workflow
-    assert "secrets.QSL_DRIFT_APP_PRIVATE_KEY || secrets.QSL_GITHUB_APP_PRIVATE_KEY" in workflow
+    assert "secrets.QSL_DRIFT_APP_ID" in workflow
+    assert "secrets.QSL_DRIFT_APP_PRIVATE_KEY" in workflow
     assert "actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2" in workflow
     assert "repositories: UsEquitySnapshotPipelines" in workflow
     assert "permission-contents: read" in workflow
     assert "permission-actions: read" in workflow
     assert "DISABLE_LEGACY_PAT_FALLBACK: ${{ github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback }}" in workflow
     assert "disable_legacy_pat_fallback: ${{ github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback }}" in workflow
-    assert "qsl_drift_app_id: ${{ secrets.QSL_DRIFT_APP_ID || secrets.QSL_GITHUB_APP_ID }}" in workflow
-    assert "qsl_drift_app_private_key: ${{ secrets.QSL_DRIFT_APP_PRIVATE_KEY || secrets.QSL_GITHUB_APP_PRIVATE_KEY }}" in workflow
+    assert "qsl_drift_app_id: ${{ secrets.QSL_DRIFT_APP_ID }}" in workflow
+    assert "qsl_drift_app_private_key: ${{ secrets.QSL_DRIFT_APP_PRIVATE_KEY }}" in workflow
     assert (
         "snapshot_repository_token: ${{ !(github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback) "
-        "&& (secrets.SNAPSHOT_REPOSITORY_TOKEN || secrets.QSL_REPO_SYNC_TOKEN || github.token) || '' }}"
+        "&& github.token || '' }}"
     ) in workflow
     assert "Verify App-only snapshot checkout" in workflow
     assert "Clean up App-only snapshot checkout proof" in workflow
