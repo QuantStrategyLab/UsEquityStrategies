@@ -1,7 +1,5 @@
 # Design Note: Security-Level Net Trading Ledger for Outer Kelly (RS-07 (c))
 
-English | [简体中文](kelly-security-level-ledger-design.zh-CN.md)
-
 > Research only. Design note only—modifies no code or production behavior.
 
 ## 1. Current State (Verified for Audit Finding (c))

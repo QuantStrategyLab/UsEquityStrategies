@@ -1,7 +1,5 @@
 # Multi-Platform Paper Reload Protocol
 
-English | [简体中文](paper-reload-protocol.zh-CN.md)
-
 This protocol applies to all strategies, platforms, and plugin combinations, especially leveraged strategies. It does not replace backtesting or grant live trading authority.
 
 1. **Evidence completion**: Produce reproducible historical backtests, trade/position series, cost assumptions, stress scenarios, and manual acceptance; the evidence package must pass promotion validation.

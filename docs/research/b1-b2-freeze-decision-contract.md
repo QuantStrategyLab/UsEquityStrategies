@@ -1,14 +1,12 @@
 # B1/B2 Freeze Decision Contract Draft
 
-English | [简体中文](b1-b2-freeze-decision-contract.zh-CN.md)
-
 Status: **DRAFT / NOT_FROZEN / DEVELOPMENT_ONLY**. This document turns existing proposals into an item-by-item decision sheet and records owner-specified parameters for D03-D08; it authorizes no trials, private data fetches, ledger writes, or live risk-gate changes. Tracked in [QRS #632](https://github.com/QuantStrategyLab/QuantRuntimeSettings/issues/632), [QPK #659](https://github.com/QuantStrategyLab/QuantPlatformKit/issues/659), and [UES #588](https://github.com/QuantStrategyLab/UsEquityStrategies/issues/588). See [the B4 standalone draft](bayesian-kelly-preregistration-proposal.md) for B4 and [the CVaR decision contract](cvar-exposure-constraint-decision-contract.md) for tail constraints; B5 is excluded from this batch.
 
 ## Boundary Between Original Audit and Existing Engineering
 
 The 12-page original "Quant System Compounding Mathematics and Engineering Audit Report" is on hand (SHA-256 `f60ce29f267722245cf62e308883e11b001f38efc3ee2de9d6c861806acb1bfb`). Page 4 proposes continuous drawdown/cushion scaling, p5 requires comparing HAR-RV against EWMA, pp9-10 require A2/A3 before B1/B2 and freezing preregistrations before running calculations, and pp6/p10 require counting new research in cumulative trials, capping/reducing budgets only, and limiting Kelly multipliers to <= 0.5. Illustrative returns, the earlier 48-trial count claim, and then-UNKNOWN GitHub states in the report are not input proof here.
 
-Reading baselines are UES `<pinned-commit-sha>` and QPK `<pinned-commit-sha>`. A2/A3/B3 primitives and UES `#590`'s default-off legacy CLI consumer passed PR and `main` CI; that verifies engineering contracts only, not B1/B2 execution, complete real-fee accounting, or strategy edge. Unfrozen parameters from [QPK's original B1/B2 proposal](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/<pinned-commit-sha>/docs/b1_b2_preregistration_proposal.zh-CN.md) remain preserved.
+Reading baselines are UES `<pinned-commit-sha>` and QPK `<pinned-commit-sha>`. A2/A3/B3 primitives and UES `#590`'s default-off legacy CLI consumer passed PR and `main` CI; that verifies engineering contracts only, not B1/B2 execution, complete real-fee accounting, or strategy edge. Unfrozen parameters from [QPK's original B1/B2 proposal](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/<pinned-commit-sha>/docs/b1_b2_preregistration_proposal.md) remain preserved.
 
 The active project order is measurement suitability and complete freeze facts -> **B1/B2 reliable benchmark -> independent B4 study -> E1**. The original PDF labeled B4 "wave 2" without spelling out that full extra dependency; this section records the subsequently authorized execution order. C2/candidate enablement and real-data execution require separate admission not granted here.
 
@@ -176,7 +174,7 @@ UES implementation covers UES interfaces only. Symbols below reflect inspected o
 | `cost_stress_recompute(gross, traded, ...)` | `<pinned-commit-sha>` | Accepts aggregate traded notional only; cannot net outer `f` against inner security weights |
 | `build_unified_net_report` | `<pinned-commit-sha>` | Cost drag `UNCOMPUTABLE` when gross missing, DSR `UNCOMPUTABLE` when trials missing; no RS-04 role parameters; caller-supplied digest is not ledger proof |
 
-`docs/research/kelly-security-level-ledger-design.zh-CN.md` remains a design note. Until QPK ships an admitted security-level net-trading interface, RS-04 cash/cost roles stay side-by-side diffs as above and research stops at `QPK_INTERFACE_ABSENT` without summing the three turnover columns.
+`docs/research/kelly-security-level-ledger-design.md` remains a design note. Until QPK ships an admitted security-level net-trading interface, RS-04 cash/cost roles stay side-by-side diffs as above and research stops at `QPK_INTERFACE_ABSENT` without summing the three turnover columns.
 
 ## Common Cap for Offline Comparisons (2026-10-16)
 

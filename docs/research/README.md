@@ -1,6 +1,6 @@
 # Research and contract index
 
-[English README](../../README.md) · [中文 README](../../README.zh-CN.md)
+[English README](../../README.md)
 
 ## Signal input contracts
 
@@ -10,7 +10,7 @@
 ## Research plans
 
 - [Smart DCA: English overview](smart-dca-indicator-research-plan-overview.md) · [complete research plan](smart-dca-indicator-research-plan.md). Baselines, candidate rules, evidence and promotion review remain separate from live enablement.
-- [Index LEAPS overlay](index-leaps-growth-overlay.md) ([中文](index-leaps-growth-overlay.zh-CN.md)). Research-only; real option-chain validation remains required before live intent.
+- [Index LEAPS overlay](index-leaps-growth-overlay.md). Research-only; real option-chain validation remains required before live intent.
 
 ## Evidence boundaries and corrections
 
@@ -49,16 +49,16 @@ model, change historical results, or authorize adoption. See the
 
 ## Research contracts and preregistrations
 
-- [Batch A research data v2 contracts](batch-a-v2-contracts.md) · [简体中文](batch-a-v2-contracts.zh-CN.md)
-- [B1/B2 freeze decision contract draft](b1-b2-freeze-decision-contract.md) · [简体中文](b1-b2-freeze-decision-contract.zh-CN.md)
-- [RS-04 fractional Kelly preregistration](fractional-kelly-preregistration.md) · [简体中文](fractional-kelly-preregistration.zh-CN.md)
-- [RS-06 portfolio Kelly preregistration](portfolio-kelly-preregistration.md) · [简体中文](portfolio-kelly-preregistration.zh-CN.md)
-- [Security-level net trading ledger design](kelly-security-level-ledger-design.md) · [简体中文](kelly-security-level-ledger-design.zh-CN.md)
-- [RS-08 live vs. research parity report](rs08-live-research-parity-report.md) · [简体中文](rs08-live-research-parity-report.zh-CN.md)
+- [Batch A research data v2 contracts](batch-a-v2-contracts.md)
+- [B1/B2 freeze decision contract draft](b1-b2-freeze-decision-contract.md)
+- [RS-04 fractional Kelly preregistration](fractional-kelly-preregistration.md)
+- [RS-06 portfolio Kelly preregistration](portfolio-kelly-preregistration.md)
+- [Security-level net trading ledger design](kelly-security-level-ledger-design.md)
+- [RS-08 live vs. research parity report](rs08-live-research-parity-report.md)
 - [Risk levels research parameters and schemas](risk-levels/README.md)
 
 ## Historical runtime reference
 
-- [US equity runtime archive](../us-equity-runtime-archive.md) ([中文](../us-equity-runtime-archive.zh-CN.md)). Retains the profile/evidence snapshot dated 2026-06-28. Its performance rows and runtime labels are historical context, not a current deployment or live-eligibility readback.
+- [US equity runtime archive](../us-equity-runtime-archive.md). Retains the profile/evidence snapshot dated 2026-06-28. Its performance rows and runtime labels are historical context, not a current deployment or live-eligibility readback.
 
 The English overviews summarize the linked complete documents; they do not replace their field definitions, examples, risk controls or data-license requirements. Research notes do not authorize trading. See the repository [license](../../LICENSE).

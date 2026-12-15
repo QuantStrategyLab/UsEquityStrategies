@@ -1,7 +1,5 @@
 # RS-04 Fractional Kelly Evaluator: SOXL / TQQQ Preregistration (v1)
 
-English | [简体中文](fractional-kelly-preregistration.zh-CN.md)
-
 Status: **Parameters frozen; data source and window confirmed by the user on 2026-10-11, restricted to control variant `no_plugin_core` only** (primary variant `live_plugins_as_live` remains blocked by plugins). Code mirror: `us_equity_strategies.research.fractional_kelly_preregistration`.
 Only the two current live strategies SOXL and TQQQ were confirmed by the user on 2026-10-11; any other symbol remains `REAL_DATA_REQUIRES_APPROVAL`.
 This document and associated registration **did not execute on real data** and contain no real backtest figures.

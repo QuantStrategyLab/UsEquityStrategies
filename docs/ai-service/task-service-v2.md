@@ -1,7 +1,5 @@
 # Strategy Repository Owns Research Tasks
 
-English | [简体中文](task-service-v2.zh-CN.md)
-
 The local migration baseline is UsEquityStrategies `<pinned-commit-sha>`. Changes are not yet committed, released, deployed, or connected to a live assistant.
 
 Research invocation entrypoints now live in this repository:

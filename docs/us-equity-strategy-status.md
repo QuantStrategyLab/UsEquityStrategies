@@ -1,7 +1,5 @@
 # US equity strategy status and research handbook
 
-[简体中文](us-equity-strategy-status.zh-CN.md)
-
 _Last updated: 2026-06-28_
 
 This document records configurable US equity strategy profiles, input shapes, and
@@ -24,7 +22,6 @@ Full archive index: [us-equity-runtime-archive.md](./us-equity-runtime-archive.m
 | `ibit_smart_dca` | IBIT Bitcoin ETF DCA | direct runtime | Buy-only scheduled DCA with optional smart sizing. |
 | `russell_top50_leader_rotation` | Russell Top50 leader rotation | feature snapshot | Fixed Top2/Top4 blend; no default trend de-risk. |
 
-See the Chinese handbook for localized positioning text and default parameter tables.
 
 ## Current live risk-budget stance
 
@@ -51,6 +48,3 @@ See the Chinese handbook for localized positioning text and default parameter ta
 - Small accounts should review integer-share drift.
 - Plugins remain sidecars unless explicitly promoted with evidence.
 - `shadow` does not trade; `live` affects execution only under platform risk controls.
-
-For removed legacy profiles, income-layer defaults, and the full backtest table,
-use the [Chinese handbook](us-equity-strategy-status.zh-CN.md).

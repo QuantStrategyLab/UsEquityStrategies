@@ -4,8 +4,6 @@
 
 UsEquityStrategies is the strategy-lib behind QuantStrategyLab's US equity trading: it holds the strategy implementations, manifests, and runtime metadata that platform repositories load through strategy loaders. It consumes QuantPlatformKit and validated snapshot artifacts from `UsEquitySnapshotPipelines`, but it does not hold broker credentials, submit orders, or own deployment settings — that lives in the platform repositories (CharlesSchwabPlatform, InteractiveBrokersPlatform, LongBridgePlatform, FirstradePlatform).
 
-[Chinese README](README.zh-CN.md)
-
 > Investing involves risk. This project does not provide investment advice and is for education, research, and engineering review only.
 
 ## What this repository is
@@ -124,10 +122,10 @@ python -m pytest -q
 - [`docs/tqqq-ai-extensions.md`](docs/tqqq-ai-extensions.md)
 - [`docs/us-equity-contract-gap-matrix.md`](docs/us-equity-contract-gap-matrix.md)
 - [`docs/us-equity-notification-i18n-contract.md`](docs/us-equity-notification-i18n-contract.md)
-- [`docs/us-equity-notification-i18n-contract.zh-CN.md`](docs/us-equity-notification-i18n-contract.zh-CN.md)
+- [`docs/us-equity-notification-i18n-contract.md`](docs/us-equity-notification-i18n-contract.md)
 - [`docs/us-equity-portability-checklist.md`](docs/us-equity-portability-checklist.md)
-- [`docs/us-equity-runtime-archive.md`](docs/us-equity-runtime-archive.md) ([简体中文](docs/us-equity-runtime-archive.zh-CN.md))
-- [`docs/us-equity-strategy-status.md`](docs/us-equity-strategy-status.md) ([简体中文](docs/us-equity-strategy-status.zh-CN.md))
+- [`docs/us-equity-runtime-archive.md`](docs/us-equity-runtime-archive.md)
+- [`docs/us-equity-strategy-status.md`](docs/us-equity-strategy-status.md)
 - [`docs/research/ibit-smart-dca.md`](docs/research/ibit-smart-dca.md)
 - [`docs/us-equity-strategy-template.md`](docs/us-equity-strategy-template.md)
 
