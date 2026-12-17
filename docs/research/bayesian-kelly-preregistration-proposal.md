@@ -8,7 +8,7 @@
 
 ## 依据与许可边界
 
-- UES 阅读基线为 `26e77dad6e5d5d54a15c6d9fadd94d46b94c3a0f`：[RS-04 预注册](fractional-kelly-preregistration.zh-CN.md)、[评估器说明](fractional-kelly-walk-forward.md)、[RS-06 组合预注册](portfolio-kelly-preregistration.zh-CN.md)和[累计账本](kelly_trial_ledger.json)。这些是历史版本和授权记录，不能充当当前运行状态或 B4 许可。
+- UES 阅读基线为 `26e77dad6e5d5d54a15c6d9fadd94d46b94c3a0f`：[RS-04 预注册](fractional-kelly-preregistration.md)、[评估器说明](fractional-kelly-walk-forward.md)、[RS-06 组合预注册](portfolio-kelly-preregistration.md)和[累计账本](kelly_trial_ledger.json)。这些是历史版本和授权记录，不能充当当前运行状态或 B4 许可。
 - RS-04 的冻结候选、变体、数据窗口、manifest 和私有运行许可不转授给 B4。旧 `no_plugin_core` 也不等于完整实盘插件一致性；无法复现的插件、实际配置覆盖及部署版本仍需独立核实。已见历史仍为 development，不能改名成为 untouched holdout。
 - 跨库依据为 QPK `f8d8b4045276ce9e0c491eefd8506c544c19575b` 的 [B1/B2 草案](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/f8d8b4045276ce9e0c491eefd8506c544c19575b/docs/b1_b2_preregistration_proposal.zh-CN.md)、[A2 成交与成本](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/f8d8b4045276ce9e0c491eefd8506c544c19575b/docs/research_execution_models_v1.zh-CN.md)、[A3 指标语义](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/f8d8b4045276ce9e0c491eefd8506c544c19575b/docs/window_metrics_semantics.zh-CN.md)、[B3 净收益报告](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/f8d8b4045276ce9e0c491eefd8506c544c19575b/docs/unified_net_report.zh-CN.md)和 [Kelly 单位合同](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/f8d8b4045276ce9e0c491eefd8506c544c19575b/docs/kelly_contract_v2.zh-CN.md)。这些版本提供测量依据，不自动成为 B4 运行依赖。
 - 原 B1/B2 文档不包含 B4 的范围约束保持原文；B4 由本独立任务准备。这里不修改旧批准、参数、账本、生产 pin、配置、候选状态或 B5，也不做自动候选扫描。
@@ -19,7 +19,7 @@
 
 上述26e77/f8历史依据保留，不冒称当前安装。当前文档批次读取UES `0e66469c95a72c6248eae3ea474223d9ff6e1df5`，QPK测量参考为 `b23511cbb28b72743e35512ef4b3c73f1cd43c23`。UES#590仅为既有历史CLI的默认关闭B3消费者，四项周期outcome不是B4后验；其独立研究overlay不代表任何B4模型已安装/执行，缺gross/trials仍为不可计算。
 
-原PDFp9–10要求A2/A3先于B1/B2冻结计算；“B1/B2可靠对照 → B4 → E1”是当前#588后续批准的执行安排，不写成原文已明确的完整依赖。当前可先完善[三组事实与B1/B2决策](b1-b2-freeze-decision-contract.zh-CN.md)及[CVaR→B1约束](cvar-exposure-constraint-decision-contract.md)的DRAFT；不调整既定顺序或自动扩入B5。
+原PDFp9–10要求A2/A3先于B1/B2冻结计算；“B1/B2可靠对照 → B4 → E1”是当前#588后续批准的执行安排，不写成原文已明确的完整依赖。当前可先完善[三组事实与B1/B2决策](b1-b2-freeze-decision-contract.md)及[CVaR→B1约束](cvar-exposure-constraint-decision-contract.md)的DRAFT；不调整既定顺序或自动扩入B5。
 
 ## B4原式的变量、状态与决策合同补充
 
@@ -87,7 +87,7 @@ f_uncertain   = m_t / (sigma_t² + tau_t²)
 
 FROZEN模型的合成验收设计至少为：独立手算后验及三个量；正m下tau增大不提高目标与tau=0的合法退化；同模型/有序数据/窗口/权重下明确的batch与incremental关系；未来信息与迟到修订扰动；重复/重启/写入未知；缺数/非有限/零方差/不收敛；一次fractional与原cap/veto优先；同会话净成本/terminal-fill/B3报告对照。带遗忘/窗口/自适应超参不假设天然batch等价。具体fixture/seed/容差/收集命令仍未冻结，**这些设计均未执行**。
 
-外部事实收敛为与[B1/B2合同](b1-b2-freeze-decision-contract.zh-CN.md)相同三组：scope+source许可/PIT+原cap/尾部预算；真实untouchedholdout内容/隔离/未查看；完整累计journal及独立owner/reviewer。B4还需本表具体模型/参数决定；收到三组事实不自动选模型，数学原式与工程CI不替代研究edge或E1。
+外部事实收敛为与[B1/B2合同](b1-b2-freeze-decision-contract.md)相同三组：scope+source许可/PIT+原cap/尾部预算；真实untouchedholdout内容/隔离/未查看；完整累计journal及独立owner/reviewer。B4还需本表具体模型/参数决定；收到三组事实不自动选模型，数学原式与工程CI不替代研究edge或E1。
 
 ## 研究问题与未决定项
 

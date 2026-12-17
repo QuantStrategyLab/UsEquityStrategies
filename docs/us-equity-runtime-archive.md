@@ -1,7 +1,5 @@
 # US equity runtime archive
 
-[简体中文](us-equity-runtime-archive.zh-CN.md)
-
 _Last updated: 2026-06-28_
 
 This index records current `runtime_enabled` US equity profiles and reviewable

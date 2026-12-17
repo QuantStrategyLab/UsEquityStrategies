@@ -1,7 +1,5 @@
 # US Equity Notification, i18n, and Log Contract
 
-[简体中文](us-equity-notification-i18n-contract.zh-CN.md)
-
 _Updated: 2026-05-29_
 
 This document defines the strategy-layer payload shape that downstream platform repositories should use for Telegram messages, dry-run reports, and audit logs. Strategy code owns structured facts and translation keys; platform repositories own final layout, routing, and compaction.

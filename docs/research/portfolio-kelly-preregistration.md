@@ -1,7 +1,5 @@
 # RS-06 Portfolio Fractional Kelly Walk-Forward Study: Preregistration (rs06-kelly-portfolio-v1)
 
-English | [简体中文](portfolio-kelly-preregistration.zh-CN.md)
-
 > Research only. Frozen before computing any RS-06 figures. All results are `DEVELOPMENT_ONLY`, **do not raise any budget**, and make no production changes; SOXL still requires 252 shadow sessions first. Code mirror: `src/us_equity_strategies/research/portfolio_kelly_preregistration.py`.
 
 ## 1. Purpose

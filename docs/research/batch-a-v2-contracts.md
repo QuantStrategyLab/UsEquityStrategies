@@ -1,7 +1,5 @@
 # Batch A Research Data v2 Contracts (Frozen)
 
-English | [简体中文](batch-a-v2-contracts.zh-CN.md)
-
 Source: audit §9.15.27 D0/D2. This document freezes a **breaking, incompatible** research input contract; legacy R3, `price_snapshot.v1`, and `c3-batch-a-frozen-member-pack.v1` stay only as historical evidence and Git history, **do not enter active Batch A entrypoints**, and have no adapter, alias, dual-version dispatcher, or automatic conversion.
 
 ## Scope and Boundaries

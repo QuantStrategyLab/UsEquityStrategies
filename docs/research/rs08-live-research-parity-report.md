@@ -1,7 +1,5 @@
 # RS-08 Live vs. Research Parity Check Report (Read-Only)
 
-English | [简体中文](rs08-live-research-parity-report.zh-CN.md)
-
 > Date: 2026-10-11. Scope: SOXL (Schwab live, IBKR SOXL account) and TQQQ (IBKR TQQQ account). Read-only throughout: no deployments, no changes to environment variables, secrets, traffic, or order paths. Any fix that changes live behavior is a proposal requiring manual approval.
 
 ## Evidence Sources

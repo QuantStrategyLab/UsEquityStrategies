@@ -1,7 +1,5 @@
 # Income Layer Design Conclusions
 
-[简体中文](income-layer-design.zh-CN.md)
-
 _Updated: 2026-06-04_
 
 ## Decision
